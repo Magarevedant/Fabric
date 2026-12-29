@@ -1,2 +1,4 @@
 # Fabric
-A weekend ML project.
+
+This project aims to impliment MLP ( Multi-layer Percepton ) from scratch with the help of NumPy.
+

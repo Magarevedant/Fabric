@@ -1,0 +1,9 @@
+# Devlogs
+### 29 Dec 2026 - How not to build a neural network
+```
+So there are so many bugs. i think forward prop is okay, but  back prop is total not working. the shapes are not matching and giving error on just 2nd layer. I think i should just reconstruct the flow of data between layers, and stop creating unnecessary lists, code is getting messy.
+```
+### 28 Dec 2026 - What am i doing???
+```
+I am going to build a modular NN, which with minor setup can be used for different cases. So modular library like struture is what im gonna build. I guess I have implimented the forward pass. 
+```
