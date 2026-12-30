@@ -1,4 +1,10 @@
 # Devlogs
+### 30 Dec 2026 - Gotcha
+
+finally got it andd its working on xor gate. There were few bugs in previous commit listed below:
+- Back prop was using ReLU insted of its derivative
+- code was crashing on epoch 2, self.x wasnt reseting on each epoch causing shape mismatch
+
 ### 30 Dec 2026 - A ray of hope
 
 Seems like it is fixed. Shapes are not problem anymore and code is running without any error. One final change that i have to build a predict function  and automate layer building process in train function.
