@@ -35,27 +35,31 @@ class Fabric:
         return self.x
 
     def backward(self):
-        self.step_layer.append(self.y)
-        for i in reversed(range(len(self.step_layer) - 1)):
-            print(i)
-            error = self.step_layer[i + 1] - self.step_layer[i]
-            print(len(self.step_layer), len(self.layers))
-            print(self.step_layer[i+1].shape, self.step_layer[i].shape)
-            delta = self.d_ReLU(self.step_layer[i]) * error
-            print(self.layers[i].shape, error.shape, delta.shape)
-            #print(self.layers[i])
-            #print(error)
-            #print(delta)
-            self.layers[i] -= 0.01 * delta
+        
+        delta = self.y - self.step_layer[-1]
+        for i in reversed(range(len(self.layers))):
+            a_prev = self.step_layer[i]
+            dw = a_prev.T @ delta
+            db = np.sum(delta, axis=0, keepdims=True)
+
+            if i > 0:
+                delta = (delta @ self.layers[i].T) * self.ReLU(a_prev)
+
+            self.layers[i] -= self.lr * dw
+            self.biases[i] -= self.lr * db
         
 
-    def train(self, x, y, epochs=1):
+    def train(self, x, y, lr=0.01, epochs=1):
+        self.x = x
+        self.y = y
+        self.lr = lr
         for epoch in range(epochs):
-            self.x = x
-            self.y = y
-            self.step_layer = []
+            self.step_layer = [x]
             self.forward()
             self.backward()
+
+    
+
 
     def get_state(self):
         return {
@@ -70,9 +74,7 @@ model = Fabric(hidden_layer=2)
 model._build(input_features=2, input_samples=3, output_features=1)
 
 
-X = np.array([[0.5, 0.7], [0.2, 0.8], [0.1, 0.9]])
-Y = np.array([[0.1], [0.9], [0.8]])
+X = np.array([[1, 0], [0, 1], [1, 1], [0, 0]])
+Y = np.array([[1], [1], [1], [0]])
 model.train(X, Y)
-
-state = model.get_state()
-print(state)
+print(model.forward())
