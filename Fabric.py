@@ -3,8 +3,8 @@ import numpy as np
 rng = np.random.default_rng(78)
 
 class Fabric:
-    def __init__(self, hidden_layer = 1):
-        self.hidden_layer = hidden_layer
+    def __init__(self, hidden_layers = (8, 6)):
+        self.hidden_layer = list(hidden_layers)
         self.layers = []
         self.biases = []
         self.step_layer = []
@@ -12,13 +12,17 @@ class Fabric:
         self.y = None
 
     def _build(self, input_features, input_samples, output_features):
-        for _ in range(self.hidden_layer):
-            layer = rng.normal(0, np.sqrt(1/ input_features), size=(input_features, input_features))
-            bias = rng.uniform(-1, 1, size=(1, input_features))
+        self.in_dim = input_features
+        self.out_dim = output_features
+
+        for neurons in self.hidden_layer:
+            layer = rng.normal(0, np.sqrt(2/ self.in_dim), size=(self.in_dim, neurons))
+            bias = np.zeros((1, neurons))
             self.layers.append(layer)
             self.biases.append(bias)
-        self.layers.append(rng.normal(0, np.sqrt(1/ input_features), size=(input_features, output_features)))
-        self.biases.append(rng.uniform(-1, 1, size=(1, output_features)))
+            self.in_dim = neurons
+        self.layers.append(rng.normal(0, np.sqrt(2/ self.in_dim), size=(self.in_dim, self.out_dim)))
+        self.biases.append(np.zeros((1, self.out_dim)))
 
     def ReLU(self, x):
         return np.maximum(0, x)
@@ -65,7 +69,29 @@ class Fabric:
             if i != (len(self.layers) - 1): y = self.ReLU(y)
 
         return y
+    def save(self, filename):
+        if not self.layers:
+            raise ValueError("Model has no layers to save. Call train() first.")
+        if not filename.endswith(".npz"):
+            filename += ".npz"
+        np.savez(
+            filename,
+            **{f"layer_{i}": w for i, w in enumerate(self.layers)},
+            **{f"bias_{i}": b for i, b in enumerate(self.biases)},
+        )
 
+    def load(self, filename):
+        if not filename.endswith(".npz"):
+            filename += ".npz"
+        with np.load(filename) as d:
+            n_layers = sum(1 for k in d.files if k.startswith("layer_"))
+            if n_layers == 0:
+                raise ValueError(f"No layers found in '{filename}'.")
+            self.layers = [d[f"layer_{i}"] for i in range(n_layers)]
+            self.biases = [d[f"bias_{i}"] for i in range(n_layers)]
+
+        self.hidden_layer = [w.shape[1] for w in self.layers[:-1]]
+        self.step_layer = []
     def get_state(self):
         return {
             "hidden_layer": self.hidden_layer,
@@ -75,8 +101,9 @@ class Fabric:
         }
 
 if __name__ == "__main__":
-    model = Fabric(hidden_layer=1)
+    model = Fabric([10])
     X = np.array([[1, 0], [0, 1], [1, 1], [0, 0]])
     Y = np.array([[1], [1], [0], [0]])
     model.train(X, Y)
+    model.save("models/first")
     print(model.predict([1,0]))
