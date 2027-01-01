@@ -39,17 +39,17 @@ class Fabric:
 
     def backward(self):
         
-        delta = self.y - self.step_layer[-1]
+        delta = (self.step_layer[-1] - self.y) / len(self.y)  
         for i in reversed(range(len(self.layers))):
             a_prev = self.step_layer[i]
             dw = a_prev.T @ delta
             db = np.sum(delta, axis=0, keepdims=True)
 
             if i > 0:
-                delta = (delta @ self.layers[i].T) * self.d_ReLU(a_prev)
+                delta = (delta @ self.layers[i].T) * self.d_ReLU(self.step_layer[i])
 
-            self.layers[i] += self.lr * dw
-            self.biases[i] += self.lr * db
+            self.layers[i] -= self.lr * dw
+            self.biases[i] -= self.lr * db
         
 
     def train(self, x, y, lr=0.01, epochs=1000):
@@ -60,6 +60,9 @@ class Fabric:
             self.x = x
             self.step_layer = [x]
             self.forward()
+            if epoch % 500 == 0:
+                loss = np.mean((self.step_layer[-1] - y) ** 2)
+                print(f"Epoch {epoch}: Loss = {loss:.6f}")
             self.backward()
 
     def predict(self, x):
@@ -69,6 +72,28 @@ class Fabric:
             if i != (len(self.layers) - 1): y = self.ReLU(y)
 
         return y
+
+    def evaluate(self, x, y, detailed=False):
+        pred = self.predict(x)
+        pred_flat = np.ravel(pred)
+        y_flat = np.ravel(y).astype(int)
+        pred_ = np.round(pred_flat).astype(int)
+        acc = np.mean(pred_ == y_flat) * 100
+        mse = np.mean((pred_flat - y_flat) ** 2)
+        
+        if not detailed:
+            print(f"Accuracy: {acc:.2f}%, MSE: {mse:.3f}")
+        if detailed:
+            print(f"Predictions: {pred_flat}")
+            print(f"Actual: {y_flat}")
+            print(f"Rounded Predictions: {pred_}")
+            print(f"Correct Predictions: {pred_ == y_flat}")
+            print(f"Mean Squared Error: {mse:.3f}")
+            print(f"Accuracy: {acc:.2f}%")
+            return acc, mse, pred_flat, y_flat, pred_
+
+        return acc, mse
+
     def save(self, filename):
         if not self.layers:
             raise ValueError("Model has no layers to save. Call train() first.")
@@ -105,5 +130,5 @@ if __name__ == "__main__":
     X = np.array([[1, 0], [0, 1], [1, 1], [0, 0]])
     Y = np.array([[1], [1], [0], [0]])
     model.train(X, Y)
-    model.save("models/first")
-    print(model.predict([1,0]))
+    #model.save("models/first")
+    model.evaluate([1,0], [1], True)

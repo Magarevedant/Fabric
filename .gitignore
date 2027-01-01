@@ -1,3 +1,8 @@
 .venv/
 trial.py
 __pycache__/
+dataset/
+fabric_normalised_cubic.png
+fabric_normalised_quadratic.png
+iris_model.py
+models/

@@ -1,5 +1,10 @@
 # Devlogs
+### 1 JAN 2027 - Some additional twicks
 
+So i have added the evalute function so that i can track the lossess and accuracy of network over training loop. also i made train function print loss after every 500 epochs. 
+during training this network on Iris dataset it turned out that its not really capable of classification output. I think it is due to how the output layer is created in _build function it uses len of output sample only. also should add softmax activation.
+
+---
 ### 31 Dec 2026 - Done
 
 I have additinally created the save and load functions, which saves the layers and biases array as .npz Also think of putting some already trained models here.
